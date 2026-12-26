@@ -14,7 +14,7 @@ Abu algoritmai parašyti patys (`tinklas.py`), naudojama tik standartinė Python
 
 - Pastato planas: 11 patalpų ir ryšio spinta, 20 galimų trasų (`duomenys/gydymo_istaiga.json`).
 - Kainos formulė: `ilgis × kaina už metrą + sienos kirtimo kaina` (kol kas pirminiai įverčiai: 12 €/m; 0 / 30 / 250 €).
-- Primo algoritmas randa pigiausią tinklą; Dijkstros – trasų ilgius ir trumpiausių kelių medį.
+- Primo algoritmas randa pigiausią tinklą, Dijkstros – trasų ilgius ir trumpiausių kelių medį.
 - Įvesties tikrinimas: trūkstami laukai, neigiami ilgiai, nežinomos patalpos, sugadintas failas.
 - Testai: žinomi atsakymai, pilnas perrinkimas, Bellmanas-Fordas, ribiniai atvejai, klaidinga įvestis.
 
@@ -52,4 +52,4 @@ python -m unittest -v
 | `demo.py` | Paleidimas iš komandinės eilutės |
 | `test_tinklas.py` | Testai |
 | `duomenys/gydymo_istaiga.json` | Pastato planas |
-| `Sprendimu_Zurnalas.md` | Kodėl pasirinkta taip, o ne kitaip |
+| `Sprendimu_Zurnalas.md` | Kodėl pasirinkta taip|
