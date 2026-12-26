@@ -35,8 +35,6 @@ python demo.py --prioritetiniai P3 P11   # kitos prioritetinės patalpos
 python demo.py kitas_failas.json         # kitas įvesties failas
 ```
 
-Windows: jei `python` neveikia, rašykite `py`.
-
 ## Testavimas
 
 ```
