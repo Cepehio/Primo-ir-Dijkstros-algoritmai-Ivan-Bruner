@@ -168,9 +168,9 @@ trumpiausiu keliu iki spintos.
 
 ## 11. Naudotų išorinių priemonių deklaracija
 
- Python standartinė biblioteka 
- Išorinės bibliotekos  Nenaudotos 
- Perimtas kodas  Nėra 
- Duomenų šaltinis: gydymo įstaigos patalpų planas  `duomenys/gydymo_istaiga.json` 
- Kainų šaltiniai: vieši kainoraščiai ir parduotuvių kainos (10 skyrius) `tinklas.py`: `KAINA_UZ_M`, `SIENOS_KAINA`  
- Dirbtinio intelekto priemonė Chat gpt dokumentacija ir šaltiniu paieška
+ 1.Python standartinė biblioteka, 
+ 2.Išorinės bibliotekos  Nenaudotos 
+ 3.Perimtas kodas  Nėra 
+ 4.Duomenų šaltinis: gydymo įstaigos patalpų planas  `duomenys/gydymo_istaiga.json` 
+ 5.Kainų šaltiniai: vieši kainoraščiai ir parduotuvių kainos (10 skyrius) `tinklas.py`: `KAINA_UZ_M`, `SIENOS_KAINA`  
+ 6.Dirbtinio intelekto priemonė Chat gpt dokumentacija ir šaltiniu paieška
