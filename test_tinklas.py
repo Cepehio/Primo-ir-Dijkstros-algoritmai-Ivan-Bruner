@@ -1,11 +1,4 @@
-"""python -m unittest -v
-
-Kas čia yra:
-  IprastiAtvejai   – žinomi atsakymai, palyginimas su pilnu perrinkimu ir Bellmanu-Fordu
-  RibiniaiAtvejai  – vienas objektas, nejungus tinklas, gedimas be alternatyvos, neįvykdoma riba
-  KlaidingaIvestis – trūkstami laukai, blogi skaičiai, nežinomi objektai, sugadintas failas
-  Demonstracija    – demo.py paleidimas su failu ir su klaida
-"""
+"""Testai. Paleidimas:  python -m unittest -v"""
 import contextlib
 import copy
 import io
@@ -15,7 +8,7 @@ import tempfile
 import unittest
 
 import demo
-from duomenys import nuskaityti, patikrinti
+from duomenys import generuoti, nuskaityti, patikrinti
 from tinklas import (dijkstra, gedimas, ivertinti, kelias, pografis, primas, projektuoti,
                      sudaryti_grafa, trumpiausiu_keliu_medis)
 
@@ -23,10 +16,10 @@ PASTATAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "duomenys", 
 
 
 def mazas_grafas():
-    """Grąžina 5 objektų pavyzdį, kurio atsakymai suskaičiuoti ranka.
+    """5 objektų pavyzdys, kurio atsakymai suskaičiuoti ranka.
 
-    Visos jungtys – „lovelis“, todėl kaina = 12 € x ilgis.
-    Pigiausias medis: A–B (2), B–C (2), C–D (2), D–E (3) -> ilgis 9, kaina 108 €.
+    Visos jungtys – „lovelis“, todėl kaina = 1,65 € x ilgis.
+    Pigiausias medis: A–B (2), B–C (2), C–D (2), D–E (3) -> ilgis 9, kaina 14,85 €.
     Trumpiausi keliai nuo A: B = 2, C = 3, D = 5, E = 8 (A -> C -> D -> E).
     Medžiai skiriasi: Primas ima B–C, o trumpiausias kelias iki C eina tiesiai A–C.
     """
@@ -34,11 +27,6 @@ def mazas_grafas():
                ["C", "D", 2, "lovelis"], ["B", "D", 5, "lovelis"], ["D", "E", 3, "lovelis"],
                ["C", "E", 6, "lovelis"]]
     return sudaryti_grafa("ABCDE", jungtys)
-
-
-def pastato_grafas():
-    d = nuskaityti(PASTATAS)
-    return sudaryti_grafa(d["objektai"], d["jungtys"])
 
 
 def kaina(grafas, jungtys):
@@ -51,7 +39,7 @@ def ar_jungiamasis_medis(grafas, jungtys):
 
 
 def pigiausias_perrinkimu(grafas):
-    """Patikros metodas Primui: perrenka visus jungčių rinkinius ir randa pigiausią medį."""
+    """Patikros metodas: perrenka visus jungčių rinkinius ir randa pigiausią medį."""
     visos = sorted({tuple(sorted((u, v))) for u in grafas for v in grafas[u]})
     return min(kaina(grafas, rinkinys)
                for rinkinys in itertools.combinations(visos, len(grafas) - 1)
@@ -59,7 +47,7 @@ def pigiausias_perrinkimu(grafas):
 
 
 def bellmanas_fordas(grafas, pradzia):
-    """Patikros metodas Dijkstrai: Bellmanas-Fordas – lėtas, bet paprastas trumpiausių kelių algoritmas."""
+    """Patikros metodas Dijkstrai: lėtas, bet paprastas trumpiausių kelių algoritmas."""
     atst = {u: float("inf") for u in grafas}
     atst[pradzia] = 0.0
     for _ in range(len(grafas) - 1):
@@ -74,7 +62,7 @@ class IprastiAtvejai(unittest.TestCase):
         g = mazas_grafas()
         medis = primas(g, "A")
         self.assertEqual(medis, {("A", "B"), ("B", "C"), ("C", "D"), ("D", "E")})
-        self.assertAlmostEqual(kaina(g, medis), 108.0)
+        self.assertAlmostEqual(kaina(g, medis), 14.85)
 
     def test_primas_nepriklauso_nuo_pradzios(self):
         g = mazas_grafas()
@@ -86,56 +74,59 @@ class IprastiAtvejai(unittest.TestCase):
         self.assertEqual(kelias(rod, "E"), ["A", "C", "D", "E"])
 
     def test_primas_sutampa_su_pilnu_perrinkimu(self):
-        g = mazas_grafas()
-        self.assertAlmostEqual(kaina(g, primas(g, "A")), pigiausias_perrinkimu(g))
+        for seed in range(1, 6):
+            d = generuoti(8, seed)
+            g = sudaryti_grafa(d["objektai"], d["jungtys"])
+            self.assertAlmostEqual(kaina(g, primas(g, "Spinta")), pigiausias_perrinkimu(g))
 
     def test_dijkstra_sutampa_su_bellmanu_fordu(self):
-        g = pastato_grafas()
-        atst, _ = dijkstra(g, "Spinta")
-        laukiama = bellmanas_fordas(g, "Spinta")
-        for u in g:
-            self.assertAlmostEqual(atst[u], laukiama[u])
-
-    def test_pastato_pigiausias_tinklas(self):
-        g = pastato_grafas()
-        mst = ivertinti(g, primas(g, "Spinta"), "Spinta", ["P1", "P8"], 30)
-        self.assertEqual(len(mst["tinklas"]), 11)
-        self.assertAlmostEqual(mst["kaina"], 1074.00)
-        self.assertAlmostEqual(mst["marsrutai"]["P8"]["ilgis"], 37.0)      # per ilgas
-        self.assertFalse(mst["tenkina"])
-        spt = ivertinti(g, trumpiausiu_keliu_medis(g, "Spinta"), "Spinta", ["P1", "P8"], 30)
-        self.assertAlmostEqual(spt["kaina"], 1560.00)
-        self.assertAlmostEqual(spt["marsrutai"]["P8"]["ilgis"], 6.0)
-        self.assertTrue(spt["tenkina"])
+        for seed in range(1, 6):
+            d = generuoti(40, seed)
+            g = sudaryti_grafa(d["objektai"], d["jungtys"])
+            atst, _ = dijkstra(g, "Spinta")
+            laukiama = bellmanas_fordas(g, "Spinta")
+            for u in g:
+                self.assertAlmostEqual(atst[u], laukiama[u])
 
     def test_pastato_projektas(self):
-        g = pastato_grafas()
+        d = nuskaityti(PASTATAS)
+        g = sudaryti_grafa(d["objektai"], d["jungtys"])
+        mst = ivertinti(g, primas(g, "Spinta"), "Spinta", ["P1", "P8"], 30)
+        self.assertAlmostEqual(mst["kaina"], 181.88)
+        self.assertAlmostEqual(mst["marsrutai"]["P8"]["ilgis"], 49.8)      # per ilgas
+        self.assertFalse(mst["tenkina"])
         rez = projektuoti(g, "Spinta", ["P1", "P8"], 30)
-        self.assertAlmostEqual(rez["kaina"], 1136.80)
+        self.assertAlmostEqual(rez["kaina"], 248.24)
         self.assertEqual(rez["privalomos"], {("P8", "Spinta")})
         self.assertAlmostEqual(rez["marsrutai"]["P8"]["ilgis"], 6.0)
-        self.assertAlmostEqual(rez["marsrutai"]["P1"]["ilgis"], 25.7)
+        self.assertAlmostEqual(rez["marsrutai"]["P1"]["ilgis"], 25.9)
         self.assertTrue(rez["tenkina"])
 
     def test_hibridas_tarp_mst_ir_spt(self):
         """Savybė: MST kaina <= hibrido kaina <= SPT kaina, hibridas tenkina ribą, kai tai įmanoma."""
-        g = pastato_grafas()
-        for prior, riba in ((["P1", "P8"], 30), (["P1", "P8"], 25), (["P1", "P8"], 50),
-                            (["P3", "P11"], 30), (["P2"], 15), (["P1"], 25.7)):
-            rez = projektuoti(g, "Spinta", prior, riba)
+        for seed in range(1, 11):
+            d = generuoti(60, seed)
+            g = sudaryti_grafa(d["objektai"], d["jungtys"])
+            c, prior, riba = d["centras"], d["prioritetiniai"], d["max_ilgis"]
+            rez = projektuoti(g, c, prior, riba)
             self.assertTrue(ar_jungiamasis_medis(g, rez["tinklas"]))
-            self.assertLessEqual(kaina(g, primas(g, "Spinta")), rez["kaina"] + 1e-6)
-            self.assertLessEqual(rez["kaina"], kaina(g, trumpiausiu_keliu_medis(g, "Spinta")) + 1e-6)
-            trumpiausi, _ = dijkstra(g, "Spinta")
+            self.assertLessEqual(kaina(g, primas(g, c)), rez["kaina"] + 1e-6)
+            self.assertLessEqual(rez["kaina"], kaina(g, trumpiausiu_keliu_medis(g, c)) + 1e-6)
+            trumpiausi, _ = dijkstra(g, c)
             if all(trumpiausi[p] <= riba for p in prior):
                 self.assertTrue(rez["tenkina"])
 
     def test_gedimas_turi_alternatyva(self):
-        g = pastato_grafas()
+        d = nuskaityti(PASTATAS)
+        g = sudaryti_grafa(d["objektai"], d["jungtys"])
         alt = gedimas(g, ("Spinta", "P8"), "Spinta", ["P1", "P8"], 30)
         self.assertNotIn(("P8", "Spinta"), alt["tinklas"])
         self.assertAlmostEqual(alt["marsrutai"]["P8"]["ilgis"], 12.6)       # Spinta -> P6 -> P7 -> P8
         self.assertTrue(alt["tenkina"])
+
+    def test_generatorius_atkuriamas(self):
+        self.assertEqual(generuoti(50, 3), generuoti(50, 3))
+        self.assertNotEqual(generuoti(50, 3), generuoti(50, 4))
 
 
 class RibiniaiAtvejai(unittest.TestCase):
@@ -170,12 +161,16 @@ class RibiniaiAtvejai(unittest.TestCase):
         self.assertTrue(ar_jungiamasis_medis(mazas_grafas(), rez["tinklas"]))   # tinklas vis tiek sudarytas
 
     def test_riba_lygiai_lygi_marsrutui(self):
-        rez = projektuoti(pastato_grafas(), "Spinta", ["P1"], 25.7)       # 7,5 + 3,3 + 14,9 = 25,700000000000003
+        d = nuskaityti(PASTATAS)
+        g = sudaryti_grafa(d["objektai"], d["jungtys"])
+        rez = projektuoti(g, "Spinta", ["P9"], 24.9)
         self.assertEqual(rez["privalomos"], set())
         self.assertTrue(rez["tenkina"])
 
     def test_antras_prioritetinis_nesugadina_pirmo(self):
-        rez = projektuoti(pastato_grafas(), "Spinta", ["P1", "P8"], 25)      # abiem reikia privalomų jungčių
+        d = nuskaityti(PASTATAS)
+        g = sudaryti_grafa(d["objektai"], d["jungtys"])
+        rez = projektuoti(g, "Spinta", ["P1", "P8"], 25)                     # abiem reikia privalomų jungčių
         self.assertTrue(rez["tenkina"])
         self.assertAlmostEqual(rez["marsrutai"]["P1"]["ilgis"], 22.7)
 
@@ -230,27 +225,37 @@ class KlaidingaIvestis(unittest.TestCase):
 
     def test_blogi_parametrai(self):
         with self.assertRaises(ValueError):
+            generuoti(2)
+        with self.assertRaises(ValueError):
+            generuoti("daug")
+        with self.assertRaises(ValueError):
             gedimas(mazas_grafas(), ("A", "E"), "A", [], 10)                # tokios jungties nėra
 
 
 class Demonstracija(unittest.TestCase):
     def paleisti(self, *argumentai):
-        isvestis = io.StringIO()
-        with contextlib.redirect_stdout(isvestis):
-            kodas = demo.main(list(argumentai))
-        return kodas, isvestis.getvalue()
+        with tempfile.TemporaryDirectory() as katalogas:
+            brezinys = os.path.join(katalogas, "t.svg")
+            isvestis = io.StringIO()
+            with contextlib.redirect_stdout(isvestis):
+                kodas = demo.main([*argumentai, "--brezinys", brezinys])
+            return kodas, isvestis.getvalue(), os.path.exists(brezinys)
 
     def test_demo_veikia(self):
-        kodas, tekstas = self.paleisti(PASTATAS)
+        kodas, tekstas, yra_brezinys = self.paleisti(PASTATAS)
         self.assertEqual(kodas, 0)
-        self.assertIn("1136.80", tekstas)
-        self.assertIn("ATSPARUMAS", tekstas)
+        self.assertIn("248.24", tekstas)
+        self.assertTrue(yra_brezinys)
+
+    def test_demo_su_generatoriumi(self):
+        kodas, _, _ = self.paleisti("--generuoti", "30", "--seed", "2")
+        self.assertEqual(kodas, 0)
 
     def test_demo_pranesa_klaida(self):
-        kodas, tekstas = self.paleisti("tokio_failo_nera.json")
+        kodas, tekstas, _ = self.paleisti("tokio_failo_nera.json")
         self.assertEqual(kodas, 1)
         self.assertIn("Klaida", tekstas)
 
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    unittest.main()

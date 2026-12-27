@@ -6,15 +6,15 @@ Jungtis – surūšiuota pora (u, v), todėl (A, B) ir (B, A) yra ta pati jungti
 import heapq
 
 # ---- KAINOS FORMULĖ --------------------
-KAINA_UZ_M = {               # € už vieną trasos metrą (pirminis įvertis, tikslintinas pagal kainoraščius)
-    "lovelis": 12.0,
-    "pertvara": 12.0,
-    "laikanti": 12.0,
+KAINA_UZ_M = {               # € už vieną trasos metrą pagal trasos tipą
+    "lovelis": 1.65,         # esamas koridoriaus lovelis: kabelis 0,45 + klojimas 1,20
+    "pertvara": 7.0,         # naujas kanalas ant sienos: kabelis, klojimas, kanalas ir jo montavimas
+    "laikanti": 7.0,         # tas pats naujas kanalas
 }
-SIENOS_KAINA = {             # € už sienos kirtimą (pirminis įvertis)
+SIENOS_KAINA = {             # € už sienos kirtimą pagal trasos tipą
     "lovelis": 0.0,          # sienų gręžti nereikia
-    "pertvara": 30.0,        # skylė paprastoje pertvaroje
-    "laikanti": 250.0,       # gręžimas per laikančiąją sieną
+    "pertvara": 5.0,         # skylė paprastoje pertvaroje
+    "laikanti": 60.0,        # deimantinis gręžimas per laikančiąją sieną
 }
 EPS = 1e-9                   # paklaida lyginant slankiojo kablelio skaičius
 

@@ -1,5 +1,7 @@
-"""Įvesties nuskaitymas ir tikrinimas."""
+"""ivesties nuskaitymas, tikrinimas ir sintetiniu duomenu generatorius."""
 import json
+import math
+import random
 
 from tinklas import SIENOS_KAINA
 
@@ -60,3 +62,52 @@ def nuskaityti(failas):
         raise ValueError(f"Failas nerastas: {failas}")
     except json.JSONDecodeError as e:
         raise ValueError(f"Blogas JSON formatas: {e}")
+
+
+def generuoti(n, seed=1):
+    """Sintetinis pastatas iš n objektų. Ta pati sėkla visada duoda tuos pačius duomenis.
+
+    Objektai išdėstomi eilėmis kas 5 m (su atsitiktiniu poslinkiu iki 2 m).
+    Kiekvienas jungiamas su kaimynu dešinėje ir apačioje, kartais – įstrižai.
+    Ilgis skaičiuojamas stačiais kampais, nes kabelis klojamas palei sienas.
+    """
+    if not isinstance(n, int) or isinstance(n, bool) or n < 3:
+        raise ValueError("Objektų skaičius turi būti sveikasis skaičius, ne mažesnis už 3")
+    rnd = random.Random(seed)
+    stulp = math.ceil(math.sqrt(n))
+    vardai = [f"P{i}" for i in range(n)]
+    vardai[n // 2] = "Spinta"
+    objektai = {
+        v: [round(i % stulp * 5 + rnd.uniform(0, 2), 1), round(i // stulp * 5 + rnd.uniform(0, 2), 1)]
+        for i, v in enumerate(vardai)
+    }
+
+    def atstumas(a, b):
+        (x1, y1), (x2, y2) = objektai[a], objektai[b]
+        return round(abs(x1 - x2) + abs(y1 - y2), 1)
+
+    jungtys = []
+
+    def prideti(i, j):
+        tipas = rnd.choices(["lovelis", "pertvara", "laikanti"], [5, 3, 2])[0]
+        jungtys.append([vardai[i], vardai[j], max(atstumas(vardai[i], vardai[j]), 0.1), tipas])
+
+    for i in range(n):
+        yra_desinej = (i + 1) % stulp != 0 and i + 1 < n
+        if yra_desinej:
+            prideti(i, i + 1)
+        if i + stulp < n:
+            prideti(i, i + stulp)
+        if yra_desinej and i + stulp + 1 < n and rnd.random() < 0.3:
+            prideti(i, i + stulp + 1)
+
+    prioritetiniai = rnd.sample([v for v in vardai if v != "Spinta"], 2)
+    toliausias = max(atstumas("Spinta", p) for p in prioritetiniai)
+    return patikrinti({
+        "aprasymas": f"Sintetiniai duomenys: n={n}, seed={seed}",
+        "centras": "Spinta",
+        "prioritetiniai": prioritetiniai,
+        "max_ilgis": round(1.5 * toliausias, 1),     # riba – 1,5 karto tiesioginis atstumas
+        "objektai": objektai,
+        "jungtys": jungtys,
+    })

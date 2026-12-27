@@ -1,16 +1,17 @@
-"""
-Programa nuskaito pastato planą, suprojektuoja tinklą (Primas + Dijkstra), palygina tris
-metodus, parodo gedimo alternatyvą ir atsparumo lentelę visoms jungtims.
-Parametrai keičiami be kodo keitimo: --max-ilgis, --prioritetiniai, --gedimas, failas.
+"""Demonstracija suprojektuoja tinklą, palygina metodus ir parodo gedimo alternatyva
+
+
 """
 import argparse
 import os
 import sys
 
-from duomenys import nuskaityti, patikrinti
+from duomenys import generuoti, nuskaityti, patikrinti
+from piesinys import piesti
 from tinklas import gedimas, ivertinti, primas, projektuoti, sudaryti_grafa, trumpiausiu_keliu_medis
 
 NUMATYTAS_FAILAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "duomenys", "gydymo_istaiga.json")
+NUMATYTAS_BREZINYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rezultatai", "tinklas.svg")
 
 
 def spausdinti_tinkla(grafas, rez):
@@ -29,16 +30,19 @@ def spausdinti_marsrutus(rez, max_ilgis):
 
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")       # lietuviškos raidės Windows konsolėje
+        sys.stdout.reconfigure(encoding="utf-8")       #lietuviskos raides 
     ap = argparse.ArgumentParser(description="Ryšio kabelių tinklo projektavimas (Primas + Dijkstra)")
     ap.add_argument("failas", nargs="?", default=NUMATYTAS_FAILAS, help="JSON įvesties failas")
     ap.add_argument("--max-ilgis", type=float, help="pakeisti prioritetinio maršruto ribą (m)")
     ap.add_argument("--prioritetiniai", nargs="+", help="pakeisti prioritetinių objektų sąrašą")
     ap.add_argument("--gedimas", nargs=2, metavar=("A", "B"), help="sugedusi jungtis A – B")
+    ap.add_argument("--generuoti", type=int, metavar="N", help="vietoj failo sugeneruoti N objektų")
+    ap.add_argument("--seed", type=int, default=1, help="generatoriaus sėkla (numatyta 1)")
+    ap.add_argument("--brezinys", default=NUMATYTAS_BREZINYS, help="kur įrašyti SVG brėžinį")
     a = ap.parse_args(argv)
 
     try:
-        d = nuskaityti(a.failas)
+        d = generuoti(a.generuoti, a.seed) if a.generuoti is not None else nuskaityti(a.failas)
         if a.max_ilgis is not None:
             d["max_ilgis"] = a.max_ilgis
         if a.prioritetiniai:
@@ -74,7 +78,7 @@ def main(argv=None):
             if a.gedimas:
                 sugedusi = tuple(a.gedimas)
             elif prior and len(rez["marsrutai"][prior[0]]["kelias"]) > 1:
-                sugedusi = tuple(rez["marsrutai"][prior[0]]["kelias"][:2])   # numatytas gedimas: pirmoji prioritetinio maršruto jungtis
+                sugedusi = tuple(rez["marsrutai"][prior[0]]["kelias"][:2])   # pirmoji prioritetinio maršruto jungtis
             else:
                 sugedusi = sorted(rez["tinklas"])[0]
             print(f"\n=== GEDIMAS: {sugedusi[0]} – {sugedusi[1]} ===")
@@ -97,6 +101,13 @@ def main(argv=None):
                     print(f"  {u + ' – ' + v:<16}{'yra':<13}{alt2['kaina'] - rez['kaina']:>+17.2f}   "
                           f"{'tenkinama' if alt2['tenkina'] else 'NETENKINAMA'}")
 
+        os.makedirs(os.path.dirname(os.path.abspath(a.brezinys)), exist_ok=True)
+        piesti(a.brezinys, d["objektai"], grafas, rez["tinklas"], centras, prior, rez["privalomos"])
+        print(f"\nBrėžinys įrašytas: {a.brezinys}")
+        if alt is not None:
+            po_gedimo = a.brezinys.replace(".svg", "_po_gedimo.svg")
+            piesti(po_gedimo, d["objektai"], grafas, alt["tinklas"], centras, prior, alt["privalomos"], sugedusi)
+            print(f"Brėžinys po gedimo: {po_gedimo}")
         return 0
     except ValueError as klaida:
         print(f"Klaida: {klaida}")
