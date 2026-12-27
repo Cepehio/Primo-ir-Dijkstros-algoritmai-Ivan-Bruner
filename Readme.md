@@ -2,8 +2,7 @@ Programa iš ryšio spintos nutiesia kabelius į visas gydymo įstaigos patalpas
 kuo pigiau, užtikrina, kad trasos iki prioritetinių patalpų neviršytų ribos, ir parodo, kas
 nutinka nutrūkus jungčiai.
 
-| Algoritmas | 
-| --- | --- |
+ Algoritmas  
 **Primo** Sudaro pigiausią tinklą, jungiantį visas patalpas minimalų jungiamąjį medį pagal kainą €.
 **Dijkstros** Išmatuoja trasos ilgį iki prioritetinių patalpų, jei per ilga randa trumpiausią kelią, kurio jungtys tampa privalomos. |
 
