@@ -168,7 +168,7 @@ trumpiausiu keliu iki spintos.
 
 ## 11. Naudotų išorinių priemonių deklaracija
 
-| Priemonė | Kur naudota | Ką patikrinau ar pakeičiau |
+| Priemonė | Kur naudota 
 | --- | --- | --- |
 | Python standartinė biblioteka (`heapq`, `json`, `random`, `math`, `time`, `tracemalloc`, `csv`, `argparse`, `unittest`) | Visame kode | – |
 | Išorinės bibliotekos | Nenaudotos | – |
