@@ -1,8 +1,8 @@
-"""Testai. Paleidimas:  python -m unittest -v
+"""python -m unittest -v
 
 Kas čia yra:
   IprastiAtvejai   – žinomi atsakymai, palyginimas su pilnu perrinkimu ir Bellmanu-Fordu
-  RibiniaiAtvejai  – vienas objektas, nejungus tinklas, prioritetinis objektas yra centras
+  RibiniaiAtvejai  – vienas objektas, nejungus tinklas, gedimas be alternatyvos, neįvykdoma riba
   KlaidingaIvestis – trūkstami laukai, blogi skaičiai, nežinomi objektai, sugadintas failas
   Demonstracija    – demo.py paleidimas su failu ir su klaida
 """
@@ -16,7 +16,8 @@ import unittest
 
 import demo
 from duomenys import nuskaityti, patikrinti
-from tinklas import dijkstra, ivertinti, kelias, pografis, primas, sudaryti_grafa, trumpiausiu_keliu_medis
+from tinklas import (dijkstra, gedimas, ivertinti, kelias, pografis, primas, projektuoti,
+                     sudaryti_grafa, trumpiausiu_keliu_medis)
 
 PASTATAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "duomenys", "gydymo_istaiga.json")
 
@@ -107,16 +108,45 @@ class IprastiAtvejai(unittest.TestCase):
         self.assertAlmostEqual(spt["marsrutai"]["P8"]["ilgis"], 6.0)
         self.assertTrue(spt["tenkina"])
 
+    def test_pastato_projektas(self):
+        g = pastato_grafas()
+        rez = projektuoti(g, "Spinta", ["P1", "P8"], 30)
+        self.assertAlmostEqual(rez["kaina"], 1136.80)
+        self.assertEqual(rez["privalomos"], {("P8", "Spinta")})
+        self.assertAlmostEqual(rez["marsrutai"]["P8"]["ilgis"], 6.0)
+        self.assertAlmostEqual(rez["marsrutai"]["P1"]["ilgis"], 25.7)
+        self.assertTrue(rez["tenkina"])
+
+    def test_hibridas_tarp_mst_ir_spt(self):
+        """Savybė: MST kaina <= hibrido kaina <= SPT kaina, hibridas tenkina ribą, kai tai įmanoma."""
+        g = pastato_grafas()
+        for prior, riba in ((["P1", "P8"], 30), (["P1", "P8"], 25), (["P1", "P8"], 50),
+                            (["P3", "P11"], 30), (["P2"], 15), (["P1"], 25.7)):
+            rez = projektuoti(g, "Spinta", prior, riba)
+            self.assertTrue(ar_jungiamasis_medis(g, rez["tinklas"]))
+            self.assertLessEqual(kaina(g, primas(g, "Spinta")), rez["kaina"] + 1e-6)
+            self.assertLessEqual(rez["kaina"], kaina(g, trumpiausiu_keliu_medis(g, "Spinta")) + 1e-6)
+            trumpiausi, _ = dijkstra(g, "Spinta")
+            if all(trumpiausi[p] <= riba for p in prior):
+                self.assertTrue(rez["tenkina"])
+
+    def test_gedimas_turi_alternatyva(self):
+        g = pastato_grafas()
+        alt = gedimas(g, ("Spinta", "P8"), "Spinta", ["P1", "P8"], 30)
+        self.assertNotIn(("P8", "Spinta"), alt["tinklas"])
+        self.assertAlmostEqual(alt["marsrutai"]["P8"]["ilgis"], 12.6)       # Spinta -> P6 -> P7 -> P8
+        self.assertTrue(alt["tenkina"])
+
 
 class RibiniaiAtvejai(unittest.TestCase):
     def test_vienas_objektas(self):
         g = sudaryti_grafa({"A": [0, 0]}, [])
-        self.assertEqual(primas(g, "A"), set())
-        self.assertEqual(ivertinti(g, set(), "A", [], 10)["kaina"], 0)
+        rez = projektuoti(g, "A", [], 10)
+        self.assertEqual(rez["tinklas"], set())
+        self.assertEqual(rez["kaina"], 0)
 
     def test_prioritetinis_objektas_yra_centras(self):
-        g = mazas_grafas()
-        rez = ivertinti(g, primas(g, "A"), "A", ["A"], 1)
+        rez = projektuoti(mazas_grafas(), "A", ["A"], 1)
         self.assertEqual(rez["marsrutai"]["A"]["ilgis"], 0.0)
         self.assertTrue(rez["tenkina"])
 
@@ -126,6 +156,28 @@ class RibiniaiAtvejai(unittest.TestCase):
             primas(g, "A")
         with self.assertRaises(ValueError):
             trumpiausiu_keliu_medis(g, "A")
+        with self.assertRaises(ValueError):
+            projektuoti(g, "A", ["B"], 10)
+
+    def test_gedimas_be_alternatyvos(self):
+        g = sudaryti_grafa("ABC", [["A", "B", 1, "lovelis"], ["B", "C", 1, "lovelis"]])
+        self.assertIsNone(gedimas(g, ("A", "B"), "A", ["C"], 10))            # A–B yra vienintelis kelias
+
+    def test_ribos_ivykdyti_neimanoma(self):
+        rez = projektuoti(mazas_grafas(), "A", ["E"], 5)                     # trumpiausias kelias iki E yra 8
+        self.assertFalse(rez["tenkina"])
+        self.assertFalse(rez["marsrutai"]["E"]["tinka"])
+        self.assertTrue(ar_jungiamasis_medis(mazas_grafas(), rez["tinklas"]))   # tinklas vis tiek sudarytas
+
+    def test_riba_lygiai_lygi_marsrutui(self):
+        rez = projektuoti(pastato_grafas(), "Spinta", ["P1"], 25.7)       # 7,5 + 3,3 + 14,9 = 25,700000000000003
+        self.assertEqual(rez["privalomos"], set())
+        self.assertTrue(rez["tenkina"])
+
+    def test_antras_prioritetinis_nesugadina_pirmo(self):
+        rez = projektuoti(pastato_grafas(), "Spinta", ["P1", "P8"], 25)      # abiem reikia privalomų jungčių
+        self.assertTrue(rez["tenkina"])
+        self.assertAlmostEqual(rez["marsrutai"]["P1"]["ilgis"], 22.7)
 
 
 class KlaidingaIvestis(unittest.TestCase):
@@ -176,6 +228,10 @@ class KlaidingaIvestis(unittest.TestCase):
             with self.assertRaises(ValueError):
                 nuskaityti(kelias_iki)
 
+    def test_blogi_parametrai(self):
+        with self.assertRaises(ValueError):
+            gedimas(mazas_grafas(), ("A", "E"), "A", [], 10)                # tokios jungties nėra
+
 
 class Demonstracija(unittest.TestCase):
     def paleisti(self, *argumentai):
@@ -187,8 +243,8 @@ class Demonstracija(unittest.TestCase):
     def test_demo_veikia(self):
         kodas, tekstas = self.paleisti(PASTATAS)
         self.assertEqual(kodas, 0)
-        self.assertIn("1074.00", tekstas)
-        self.assertIn("1560.00", tekstas)
+        self.assertIn("1136.80", tekstas)
+        self.assertIn("ATSPARUMAS", tekstas)
 
     def test_demo_pranesa_klaida(self):
         kodas, tekstas = self.paleisti("tokio_failo_nera.json")

@@ -16,6 +16,7 @@ SIENOS_KAINA = {             # € už sienos kirtimą (pirminis įvertis)
     "pertvara": 30.0,        # skylė paprastoje pertvaroje
     "laikanti": 250.0,       # gręžimas per laikančiąją sieną
 }
+EPS = 1e-9                   # paklaida lyginant slankiojo kablelio skaičius
 
 
 def kaina(ilgis, tipas):
@@ -93,6 +94,12 @@ def pografis(grafas, jungtys):
     return g
 
 
+def su_privalomomis(grafas, privalomos):
+    """Kopija, kurioje privalomų jungčių kaina neigiama – Primas jas paims visada."""
+    g = {u: dict(kaimynai) for u, kaimynai in grafas.items()}
+    for u, v in privalomos:
+        g[u][v] = g[v][u] = {"ilgis": grafas[u][v]["ilgis"], "kaina": -1.0}
+    return g
 
 
 def ivertinti(grafas, tinklas, centras, prioritetiniai, max_ilgis):
@@ -100,7 +107,7 @@ def ivertinti(grafas, tinklas, centras, prioritetiniai, max_ilgis):
     ilgiai, rodykles = dijkstra(pografis(grafas, tinklas), centras)
     marsrutai = {
         p: {"ilgis": ilgiai[p], "kelias": kelias(rodykles, p),
-            "tinka": ilgiai[p] <= max_ilgis }
+            "tinka": ilgiai[p] <= max_ilgis + EPS}
         for p in prioritetiniai
     }
     return {
@@ -111,6 +118,35 @@ def ivertinti(grafas, tinklas, centras, prioritetiniai, max_ilgis):
     }
 
 
+# ---- SPRENDIMAS: PRIMAS + DIJKSTRA ------------------------------------------
+def projektuoti(grafas, centras, prioritetiniai, max_ilgis):
+    """Pigiausias tinklas, kuriame prioritetinių objektų maršrutai neviršija ribos.
+
+    1. Primas sudaro pigiausią medį.
+    2. Dijkstra patikrina maršrutus iki prioritetinių objektų tame medyje.
+    3. Jei maršrutas per ilgas – trumpiausio kelio jungtys tampa privalomos
+       ir Primas kartojamas. Jei net trumpiausias kelias per ilgas – pažymima.
+    """
+    trumpiausi, rodykles = dijkstra(grafas, centras)     # trumpiausi įmanomi maršrutai
+    privalomos, neimanomi = set(), set()
+    for _ in range(len(prioritetiniai) + 1):
+        tinklas = primas(su_privalomomis(grafas, privalomos), centras)
+        ilgiai, _ = dijkstra(pografis(grafas, tinklas), centras)
+        per_ilgi = [p for p in prioritetiniai
+                    if ilgiai[p] > max_ilgis + EPS and p not in neimanomi]
+        if not per_ilgi:
+            break
+        p = per_ilgi[0]
+        if trumpiausi[p] > max_ilgis + EPS:
+            neimanomi.add(p)                             # ribos įvykdyti neįmanoma
+        else:
+            k = kelias(rodykles, p)
+            privalomos |= {jungtis(a, b) for a, b in zip(k, k[1:])}
+    rezultatas = ivertinti(grafas, tinklas, centras, prioritetiniai, max_ilgis)
+    rezultatas["privalomos"] = privalomos
+    return rezultatas
+
+
 # ---- BAZINIS METODAS PALYGINIMUI --------------------------------------------
 def trumpiausiu_keliu_medis(grafas, centras):
     """Kiekvienas objektas jungiamas trumpiausiu keliu iki centro (Dijkstros medis)."""
@@ -118,3 +154,17 @@ def trumpiausiu_keliu_medis(grafas, centras):
     if len(atstumai) < len(grafas):
         raise ValueError("Tinklas nejungus: ne visus objektus įmanoma prijungti")
     return {jungtis(v, u) for v, u in rodykles.items()}
+
+
+# ---- GEDIMO ANALIZĖ ---------------------------------------------------------
+def gedimas(grafas, sugedusi, centras, prioritetiniai, max_ilgis):
+    """Perprojektuoja tinklą be sugedusios jungties. Grąžina None, jei alternatyvos nėra."""
+    u, v = sugedusi
+    if u not in grafas or v not in grafas[u]:
+        raise ValueError(f"Tokios jungties nėra: {u} – {v}")
+    be_jos = {a: {b: d for b, d in kaimynai.items() if jungtis(a, b) != jungtis(u, v)}
+              for a, kaimynai in grafas.items()}
+    try:
+        return projektuoti(be_jos, centras, prioritetiniai, max_ilgis)
+    except ValueError:
+        return None                                      # jungtis buvo vienintelis kelias
