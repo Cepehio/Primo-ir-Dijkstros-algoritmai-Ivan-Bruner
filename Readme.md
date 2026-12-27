@@ -168,11 +168,9 @@ trumpiausiu keliu iki spintos.
 
 ## 11. Naudotų išorinių priemonių deklaracija
 
-| Priemonė | Kur naudota 
-| --- | --- | --- |
-| Python standartinė biblioteka (`heapq`, `json`, `random`, `math`, `time`, `tracemalloc`, `csv`, `argparse`, `unittest`) | Visame kode | – |
-| Išorinės bibliotekos | Nenaudotos | – |
-| Perimtas kodas | Nėra | – |
-| Duomenų šaltinis: gydymo įstaigos patalpų planas | `duomenys/gydymo_istaiga.json` | 
-| Kainų šaltiniai: vieši kainoraščiai ir parduotuvių kainos (10 skyrius) | `tinklas.py`: `KAINA_UZ_M`, `SIENOS_KAINA` | 
-| Dirbtinio intelekto priemonė Chat gpt| dokumentacija ir šaltiniu paieška| 
+ Python standartinė biblioteka 
+ Išorinės bibliotekos  Nenaudotos 
+ Perimtas kodas  Nėra 
+ Duomenų šaltinis: gydymo įstaigos patalpų planas  `duomenys/gydymo_istaiga.json` 
+ Kainų šaltiniai: vieši kainoraščiai ir parduotuvių kainos (10 skyrius) `tinklas.py`: `KAINA_UZ_M`, `SIENOS_KAINA`  
+ Dirbtinio intelekto priemonė Chat gpt dokumentacija ir šaltiniu paieška
