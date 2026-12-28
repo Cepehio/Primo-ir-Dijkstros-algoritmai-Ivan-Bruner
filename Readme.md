@@ -5,7 +5,7 @@ patalpomis, patikrina trasos ilgį iki prioritetinių patalpų ir parodo alterna
  Algoritmas
 
  **Primo** Sudaro pigiausią jungiamąjį medį (bazinį tinklą) pagal kainą € 
-|**Dijkstros**  Skaičiuoja trasos ilgį iki prioritetinių patalpų, jei per ilga – suranda trumpiausią kelią, kurio jungtys tampa privalomos 
+**Dijkstros**  Skaičiuoja trasos ilgį iki prioritetinių patalpų, jei per ilga – suranda trumpiausią kelią, kurio jungtys tampa privalomos 
 
 Abu algoritmai parašyti patys (`tinklas.py`), naudojama tik standartinė Python biblioteka.
 
