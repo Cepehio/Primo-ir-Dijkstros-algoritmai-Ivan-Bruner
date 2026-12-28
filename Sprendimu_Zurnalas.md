@@ -21,7 +21,7 @@
 - **Pirmas variantas:** sudaryti Primo medį ir prie jo tiesiog pridėti trumpiausio kelio jungtis.
 - **Kas neveikė:** tinkle atsirado ciklas ir liko nebereikalinga brangi jungtis. Pastato duomenims kaina buvo 1 396,00 € – brangiau net už bazinį metodą, jei šis tarp vienodo ilgio kelių renkasi pigesnį (1 307,60 €).
 - **Pasirinkta:** trumpiausio kelio jungtys pažymimos privalomomis (laikina kaina −1) ir Primas paleidžiamas iš naujo. Rezultatas vėl yra medis, kaina 1 136,80 €.
-- **Papildoma nauda:** galima įrodyti, kad Primo medžio kaina ≤ hibrido kaina ≤ Dijkstros medžio kaina (tikrina testas `test_hibridas_tarp_mst_ir_spt`).
+
 
 ### 5. Keli prioritetiniai objektai
 - **Problema:** pridėjus privalomas jungtis antram objektui, medis pasikeičia ir pirmo objekto maršrutas gali pailgėti.
