@@ -5,7 +5,7 @@
 ### 1. Scenarijus ir duomenys
 - **Svarstyta:** sintetinis miestelio šviesolaidžio tinklas (objektai – pastatai, kliūtis – upė).
 - **Pasirinkta:** realus gydymo įstaigos patalpų planas (11 patalpų, 32,5 × 10 m).
-- **Kodėl:** tai tikras objektų išdėstymas, todėl sąlyga individuali; rezultatą lengva patikrinti žiūrint į planą.
+- **Kodėl:** tai tikras objektų išdėstymas, rezultatą lengva patikrinti žiūrint į planą.
 
 ### 2. Grafo modelis
 - **Svarstyta:** į grafą įtraukti ir koridorių sankirtas kaip tarpines viršūnes.
