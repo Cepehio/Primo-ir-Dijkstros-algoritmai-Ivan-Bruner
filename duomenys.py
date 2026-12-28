@@ -1,4 +1,10 @@
-"""ivesties nuskaitymas, tikrinimas ir sintetiniu duomenu generatorius."""
+"""Įvesties failas: nuskaitymas, tikrinimas ir sintetinių duomenų generatorius.
+
+Kas čia yra:
+  patikrinti  – tikrina įvesties žodyną ir meta ValueError su paaiškinimu
+  nuskaityti  – nuskaito JSON failą ir jį patikrina
+  generuoti   – sukuria sintetinį pastatą iš n objektų su fiksuota sėkla
+"""
 import json
 import math
 import random
@@ -11,7 +17,7 @@ def _skaicius(x):
 
 
 def patikrinti(d):
-    """Patikrina įvesties žodyną. Radus klaidą meta ValueError su paaiškinimu."""
+    """Tikrina įvesties žodyną: laukus, koordinates, jungtis, tipus. Radus klaidą meta ValueError."""
     if not isinstance(d, dict):
         raise ValueError("Įvestis turi būti JSON objektas")
     for raktas in ("objektai", "jungtys", "centras", "prioritetiniai", "max_ilgis"):
@@ -65,10 +71,11 @@ def nuskaityti(failas):
 
 
 def generuoti(n, seed=1):
-    """Sintetinis pastatas iš n objektų. Ta pati sėkla visada duoda tuos pačius duomenis.
+    """Generuoja sintetinį pastatą iš n objektų. Ta pati sėkla visada duoda tuos pačius duomenis.
 
-    Objektai išdėstomi eilėmis kas 5 m (su atsitiktiniu poslinkiu iki 2 m).
-    Kiekvienas jungiamas su kaimynu dešinėje ir apačioje, kartais – įstrižai.
+    Objektai išdėstomi eilėmis kas 5 m su atsitiktiniu poslinkiu iki 2 m.
+    Kiekvienas jungiamas su kaimynu dešinėje ir apačioje, kartais – įstrižai, todėl
+    grafas visada jungus ir generavimas trunka O(n).
     Ilgis skaičiuojamas stačiais kampais, nes kabelis klojamas palei sienas.
     """
     if not isinstance(n, int) or isinstance(n, bool) or n < 3:
@@ -107,7 +114,7 @@ def generuoti(n, seed=1):
         "aprasymas": f"Sintetiniai duomenys: n={n}, seed={seed}",
         "centras": "Spinta",
         "prioritetiniai": prioritetiniai,
-        "max_ilgis": round(1.5 * toliausias, 1),     # riba – 1,5 karto tiesioginis atstumas
+        "max_ilgis": round(1.5 * toliausias, 1),     # riba: 1,5 karto tiesioginis atstumas iki tolimesnio prioritetinio
         "objektai": objektai,
         "jungtys": jungtys,
     })

@@ -1,4 +1,11 @@
-"""Testai. Paleidimas:  python -m unittest -v"""
+"""Testai. Paleidimas:  python -m unittest -v
+
+Kas čia yra:
+  IprastiAtvejai   – žinomi atsakymai, palyginimas su pilnu perrinkimu ir Bellmanu-Fordu
+  RibiniaiAtvejai  – vienas objektas, nejungus tinklas, gedimas be alternatyvos, neįvykdoma riba
+  KlaidingaIvestis – trūkstami laukai, blogi skaičiai, nežinomi objektai, sugadintas failas
+  Demonstracija    – demo.py paleidimas su failu, generatoriumi ir klaida
+"""
 import contextlib
 import copy
 import io
@@ -16,7 +23,7 @@ PASTATAS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "duomenys", 
 
 
 def mazas_grafas():
-    """5 objektų pavyzdys, kurio atsakymai suskaičiuoti ranka.
+    """Grąžina 5 objektų pavyzdį, kurio atsakymai suskaičiuoti ranka.
 
     Visos jungtys – „lovelis“, todėl kaina = 1,65 € x ilgis.
     Pigiausias medis: A–B (2), B–C (2), C–D (2), D–E (3) -> ilgis 9, kaina 14,85 €.
@@ -39,7 +46,7 @@ def ar_jungiamasis_medis(grafas, jungtys):
 
 
 def pigiausias_perrinkimu(grafas):
-    """Patikros metodas: perrenka visus jungčių rinkinius ir randa pigiausią medį."""
+    """Patikros metodas Primui: perrenka visus jungčių rinkinius ir randa pigiausią medį."""
     visos = sorted({tuple(sorted((u, v))) for u in grafas for v in grafas[u]})
     return min(kaina(grafas, rinkinys)
                for rinkinys in itertools.combinations(visos, len(grafas) - 1)
@@ -47,7 +54,7 @@ def pigiausias_perrinkimu(grafas):
 
 
 def bellmanas_fordas(grafas, pradzia):
-    """Patikros metodas Dijkstrai: lėtas, bet paprastas trumpiausių kelių algoritmas."""
+    """Patikros metodas Dijkstrai: Bellmanas-Fordas – lėtas, bet paprastas trumpiausių kelių algoritmas."""
     atst = {u: float("inf") for u in grafas}
     atst[pradzia] = 0.0
     for _ in range(len(grafas) - 1):

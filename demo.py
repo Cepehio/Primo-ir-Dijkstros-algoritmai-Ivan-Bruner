@@ -1,6 +1,7 @@
-"""Demonstracija suprojektuoja tinklą, palygina metodus ir parodo gedimo alternatyva
-
-
+"""
+Programa nuskaito arba sugeneruoja duomenis, suprojektuoja tinklą (Primas + Dijkstra),
+palygina tris metodus, parodo gedimo alternatyvą, atsparumo lentelę ir įrašo SVG brėžinį.
+Parametrai keičiami be kodo keitimo: --max-ilgis, --prioritetiniai, --gedimas, --generuoti, --seed.
 """
 import argparse
 import os
@@ -30,7 +31,7 @@ def spausdinti_marsrutus(rez, max_ilgis):
 
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")       #lietuviskos raides 
+        sys.stdout.reconfigure(encoding="utf-8")       # lietuviškos raidės Windows konsolėje
     ap = argparse.ArgumentParser(description="Ryšio kabelių tinklo projektavimas (Primas + Dijkstra)")
     ap.add_argument("failas", nargs="?", default=NUMATYTAS_FAILAS, help="JSON įvesties failas")
     ap.add_argument("--max-ilgis", type=float, help="pakeisti prioritetinio maršruto ribą (m)")
@@ -39,6 +40,8 @@ def main(argv=None):
     ap.add_argument("--generuoti", type=int, metavar="N", help="vietoj failo sugeneruoti N objektų")
     ap.add_argument("--seed", type=int, default=1, help="generatoriaus sėkla (numatyta 1)")
     ap.add_argument("--brezinys", default=NUMATYTAS_BREZINYS, help="kur įrašyti SVG brėžinį")
+    ap.add_argument("--atsparumas", action="store_true",
+                    help="visų jungčių gedimų lentelė ir dideliems tinklams (numatyta – tik iki 100 jungčių)")
     a = ap.parse_args(argv)
 
     try:
@@ -78,7 +81,7 @@ def main(argv=None):
             if a.gedimas:
                 sugedusi = tuple(a.gedimas)
             elif prior and len(rez["marsrutai"][prior[0]]["kelias"]) > 1:
-                sugedusi = tuple(rez["marsrutai"][prior[0]]["kelias"][:2])   # pirmoji prioritetinio maršruto jungtis
+                sugedusi = tuple(rez["marsrutai"][prior[0]]["kelias"][:2])   # numatytas gedimas: pirmoji prioritetinio maršruto jungtis
             else:
                 sugedusi = sorted(rez["tinklas"])[0]
             print(f"\n=== GEDIMAS: {sugedusi[0]} – {sugedusi[1]} ===")
@@ -92,8 +95,13 @@ def main(argv=None):
                 spausdinti_marsrutus(alt, riba)
 
             print("\n=== ATSPARUMAS: kas būtų sugedus kiekvienai tinklo jungčiai ===")
-            print(f"  {'Jungtis':<16}{'Alternatyva':<13}{'Kainos pokytis €':>17}   Riba")
-            for u, v in sorted(rez["tinklas"]):
+            if len(rez["tinklas"]) > 100 and not a.atsparumas:
+                # kiekvienai jungčiai kartojamas visas projektavimas, todėl laikas O(V · P · E log E)
+                print(f"  Praleista: {len(rez['tinklas'])} jungčių, kiekvienai perprojektuojamas visas tinklas. "
+                      "Paleiskite su --atsparumas, jei norite laukti.")
+            else:
+                print(f"  {'Jungtis':<16}{'Alternatyva':<13}{'Kainos pokytis €':>17}   Riba")
+            for u, v in (sorted(rez["tinklas"]) if len(rez["tinklas"]) <= 100 or a.atsparumas else []):
                 alt2 = gedimas(grafas, (u, v), centras, prior, riba)
                 if alt2 is None:
                     print(f"  {u + ' – ' + v:<16}{'NĖRA':<13}")

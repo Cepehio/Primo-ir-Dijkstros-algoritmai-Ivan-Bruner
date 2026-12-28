@@ -1,4 +1,4 @@
-"""Tinklo brėžinys SVG formatu."""
+"""Tinklo brėžinys"""
 
 SPALVOS = {
     "galima": "#c4c4c4",       # galima, bet neįrengiama jungtis
@@ -6,12 +6,12 @@ SPALVOS = {
     "privaloma": "#e07b00",    # jungtis, pridėta dėl prioritetinio maršruto
     "sugedusi": "#d62728",     # sugedusi jungtis
 }
-APVADAS = 'stroke="white" stroke-width="3" paint-order="stroke"'    
+APVADAS = 'stroke="white" stroke-width="3" paint-order="stroke"'    # baltas apvadas, kad tekstas matytųsi ant linijų
 
 
 def piesti(failas, objektai, grafas, tinklas, centras, prioritetiniai,
            privalomos=(), sugedusi=None, plotis=900):
-    """Įrašo brėžinį į failą. plotis – brėžinio plotis taškais (mažesnis plotis = stambesnis tekstas)."""
+    """Įrašo tinklo brėžinį į SVG failą. plotis – brėžinio plotis taškais (mažesnis plotis = stambesnis tekstas)."""
     xs = [x for x, _ in objektai.values()]
     ys = [y for _, y in objektai.values()]
     mastelis = plotis / max(max(xs) - min(xs), max(ys) - min(ys), 1)   # px vienam metrui
