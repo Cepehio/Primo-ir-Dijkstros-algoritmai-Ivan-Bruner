@@ -9,7 +9,7 @@
 
 ### 2. Grafo modelis
 - **Svarstyta:** į grafą įtraukti ir koridorių sankirtas kaip tarpines viršūnes.
-- **Kas neveikė:** Primo algoritmas jungia *visas* viršūnes, todėl nereikalingos sankirtos būtų privalomai prijungiamos ir didintų kainą (tai jau būtų Šteinerio medžio uždavinys).
+- **Kas neveikė:** Primo algoritmas jungia *visas* viršūnes, todėl nereikalingos sankirtos būtų privalomai prijungiamos ir didintų kainą.
 - **Pasirinkta:** viršūnės – tik patalpos ir ryšio spinta; trasa per koridorių aprašoma viena jungtimi su visu jos ilgiu.
 
 ### 3. Kainos formulė
